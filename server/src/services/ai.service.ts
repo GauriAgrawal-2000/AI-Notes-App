@@ -5,10 +5,12 @@ import { json, z } from "zod";
 import { env } from "../utils/env.js";
 
 const openai = new OpenAI({
-  apiKey: env.OPENAI_API_KEY,
+  apiKey: env.GEMINI_API_KEY,
+  // Gemini exposes an OpenAI-compatible endpoint, so the openai SDK works unchanged.
+  baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
 });
 
-const MODEL = "gpt-6-luna";
+const MODEL = "gemini-3.5-flash-lite"; // free-tier Flash model; see aistudio.google.com for current names
 
 const tagsResponseSchema = z.object({
   tags: z.array(z.string().trim().toLowerCase().min(1).max(30)).min(1).max(30),
