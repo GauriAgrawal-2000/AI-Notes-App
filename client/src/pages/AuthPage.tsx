@@ -30,7 +30,7 @@ export const AuthPage = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
         <div className="flex items-center gap-2 text-indigo-600 font-semibold text-xl mb-6">
           <Sparkles className="w-6 h-6" />
           <span>AI Notes</span>

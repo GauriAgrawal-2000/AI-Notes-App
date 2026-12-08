@@ -13,6 +13,9 @@ import {
   LogOut,
   Loader2,
   Save,
+  Menu,
+  X,
+  ArrowLeft,
 } from "lucide-react";
 
 export const WorkspacePage = () => {
@@ -27,6 +30,7 @@ export const WorkspacePage = () => {
   const [selectedTag, setSelectedTag] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [newCategoryName, setNewCategoryName] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Editor state
   const [title, setTitle] = useState("");
@@ -174,13 +178,35 @@ export const WorkspacePage = () => {
   const allTags = Array.from(new Set(notes.flatMap((n) => n.tags)));
 
   return (
-    <div className="h-screen flex bg-slate-50 text-slate-900 overflow-hidden">
-      {/* Pane 1: Left Sidebar */}
-      <aside className="w-64 bg-slate-900 text-slate-200 flex flex-col justify-between p-4 shrink-0">
-        <div className="space-y-6 overflow-y-auto">
-          <div className="flex items-center gap-2 text-white font-bold text-lg">
-            <Sparkles className="w-5 h-5 text-indigo-400" />
-            <span>AI Notes</span>
+    <div className="h-dvh flex bg-slate-50 text-slate-900 overflow-hidden">
+      {/* Mobile/tablet drawer backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Pane 1: Left Sidebar (drawer below lg) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] transform transition-transform duration-200 lg:static lg:w-64 lg:max-w-none lg:translate-x-0 bg-slate-900 text-slate-200 flex flex-col justify-between p-4 shrink-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="space-y-6 overflow-y-auto min-h-0">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-white font-bold text-lg">
+              <Sparkles className="w-5 h-5 text-indigo-400" />
+              <span>AI Notes</span>
+            </div>
+            <button
+              onClick={() => setSidebarOpen(false)}
+              title="Close menu"
+              className="p-2 -mr-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 lg:hidden"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
           <div>
@@ -188,7 +214,10 @@ export const WorkspacePage = () => {
               Folders
             </p>
             <button
-              onClick={() => setSelectedCategoryId("")}
+              onClick={() => {
+                setSelectedCategoryId("");
+                setSidebarOpen(false);
+              }}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm mb-1 ${
                 selectedCategoryId === ""
                   ? "bg-indigo-600 text-white"
@@ -200,7 +229,10 @@ export const WorkspacePage = () => {
             {categories.map((cat) => (
               <button
                 key={cat.id}
-                onClick={() => setSelectedCategoryId(cat.id)}
+                onClick={() => {
+                  setSelectedCategoryId(cat.id);
+                  setSidebarOpen(false);
+                }}
                 className={`w-full flex justify-between items-center px-3 py-2 rounded-lg text-sm mb-1 ${
                   selectedCategoryId === cat.id
                     ? "bg-indigo-600 text-white"
@@ -241,7 +273,10 @@ export const WorkspacePage = () => {
                 {allTags.map((t) => (
                   <button
                     key={t}
-                    onClick={() => setSelectedTag(selectedTag === t ? "" : t)}
+                    onClick={() => {
+                      setSelectedTag(selectedTag === t ? "" : t);
+                      setSidebarOpen(false);
+                    }}
                     className={`text-xs px-2 py-1 rounded-full ${
                       selectedTag === t
                         ? "bg-indigo-500 text-white"
@@ -269,15 +304,28 @@ export const WorkspacePage = () => {
       </aside>
 
       {/* Pane 2: Note List & Search */}
-      <section className="w-80 bg-white border-r border-slate-200 flex flex-col shrink-0">
+      <section
+        className={`w-full md:w-80 bg-white border-r border-slate-200 flex-col shrink-0 min-w-0 ${
+          selectedNote ? "hidden md:flex" : "flex"
+        }`}
+      >
         <div className="p-4 border-b border-slate-200 space-y-3">
-          <button
-            onClick={handleCreateNote}
-            className="w-full flex items-center justify-center gap-2 py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg text-sm transition"
-          >
-            <Plus className="w-4 h-4" />
-            New Note
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              title="Open menu"
+              className="p-2 -ml-1 text-slate-600 hover:bg-slate-100 rounded-lg lg:hidden"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <button
+              onClick={handleCreateNote}
+              className="flex-1 flex items-center justify-center gap-2 py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg text-sm transition"
+            >
+              <Plus className="w-4 h-4" />
+              New Note
+            </button>
+          </div>
 
           <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -332,34 +380,50 @@ export const WorkspacePage = () => {
       </section>
 
       {/* Pane 3: Editor & AI Tools */}
-      <main className="flex-1 flex flex-col bg-white overflow-y-auto">
+      <main
+        className={`flex-1 min-w-0 flex-col bg-white overflow-y-auto ${
+          selectedNote ? "flex" : "hidden md:flex"
+        }`}
+      >
         {!selectedNote ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-slate-400">
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-slate-400">
             <Sparkles className="w-10 h-10 mb-2 text-slate-300" />
             <p>Select a note or create a new one to start writing.</p>
           </div>
         ) : (
-          <div className="flex-1 flex flex-col max-w-4xl w-full mx-auto p-6 space-y-4">
+          <div className="flex-1 flex flex-col max-w-4xl w-full mx-auto p-4 md:p-6 space-y-4">
             {/* Top Action Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
-              <select
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white"
-              >
-                <option value="">Uncategorized</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
+            <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-slate-200">
+              {/* Category (top-left) */}
+              <div className="order-1 flex items-center gap-2 min-w-0">
+                <button
+                  onClick={() => setSelectedNote(null)}
+                  title="Back to notes"
+                  className="p-1.5 -ml-1 text-slate-600 hover:bg-slate-100 rounded-lg md:hidden"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <select
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white max-w-[10rem] sm:max-w-none"
+                >
+                  <option value="">Uncategorized</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-              <div className="flex items-center gap-2">
+              {/* AI actions: own row below on mobile, inline on larger screens */}
+              <div className="order-3 sm:order-2 sm:ml-auto flex w-full sm:w-auto items-center gap-2">
                 <button
                   onClick={handleSummarize}
                   disabled={summarizing}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-violet-50 text-violet-700 hover:bg-violet-100 rounded-lg font-medium disabled:opacity-50"
+                  title="Summarize"
+                  className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-3 py-1.5 text-sm bg-violet-50 text-violet-700 hover:bg-violet-100 rounded-lg font-medium disabled:opacity-50"
                 >
                   {summarizing ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -372,7 +436,8 @@ export const WorkspacePage = () => {
                 <button
                   onClick={handleAutoTag}
                   disabled={tagging}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-medium disabled:opacity-50"
+                  title="Auto-Tag"
+                  className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-3 py-1.5 text-sm bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-medium disabled:opacity-50"
                 >
                   {tagging ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -381,10 +446,14 @@ export const WorkspacePage = () => {
                   )}
                   Auto-Tag
                 </button>
+              </div>
 
+              {/* Save & delete (top-right) */}
+              <div className="order-2 sm:order-3 ml-auto sm:ml-0 flex items-center gap-2">
                 <button
                   onClick={handleSaveNote}
                   disabled={saving}
+                  title="Save"
                   className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-indigo-600 text-white hover:bg-indigo-700 rounded-lg font-medium disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
@@ -434,20 +503,20 @@ export const WorkspacePage = () => {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Note title..."
-              className="text-2xl font-bold text-slate-900 focus:outline-none"
+              className="text-xl sm:text-2xl font-bold text-slate-900 focus:outline-none w-full min-w-0"
             />
 
             <textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Start writing your note..."
-              className="flex-1 min-h-[260px] w-full resize-none text-slate-700 leading-relaxed focus:outline-none"
+              className="flex-1 min-h-[200px] sm:min-h-[260px] w-full resize-none text-slate-700 leading-relaxed focus:outline-none"
             />
 
             {/* Ask AI About This Note */}
             <div className="pt-4 border-t border-slate-200 space-y-3">
-              <form onSubmit={handleAskAI} className="flex gap-2">
-                <div className="relative flex-1">
+              <form onSubmit={handleAskAI} className="flex flex-col sm:flex-row gap-2">
+                <div className="relative flex-1 min-w-0">
                   <MessageSquare className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   <input
                     type="text"
